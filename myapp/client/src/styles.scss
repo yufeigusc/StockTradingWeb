@@ -1,0 +1,39 @@
+/* You can add global styles to this file, and also import other style files */
+
+// @import "../../node_modules/bootstrap/scss/functions";
+// @import "../../node_modules/bootstrap/scss/variables";
+// @import "../../node_modules/bootstrap/scss/mixins";
+
+@import "~bootstrap/scss/functions";
+@import "~bootstrap/scss/variables";
+@import "~bootstrap/scss/mixins";
+@import "../node_modules/@angular/material/prebuilt-themes/deeppurple-amber.css";
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background-image: linear-gradient(rgba(255,255,255,0.7),rgba(255,255,255,0.7)), url('./background-graph.jpg');
+  /* background-size: 100% ;  */
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  background-repeat : no-repeat;
+
+
+}
+
+$blue: #2224ab;
+
+* {
+  font-family: "Roboto", sans-serif;
+}
+
+@include media-breakpoint-down(sm) {
+  #main-container {
+    padding-left: 35px;
+    padding-right: 35px;
+  }
+}
+/* Importing Bootstrap SCSS file. */
+@import '~bootstrap/scss/bootstrap';

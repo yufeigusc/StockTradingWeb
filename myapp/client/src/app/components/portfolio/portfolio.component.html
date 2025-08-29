@@ -1,0 +1,91 @@
+<div id="content">
+  <div id="loader" *ngIf="apiStatus.isLoading()">
+      <mat-spinner diameter="60"></mat-spinner>
+  </div>
+  <div class="container" *ngIf="apiStatus.isCompleted()" id="main-container">
+      <div class="row" id="header">
+          My Portfolio
+      </div>
+      <div class="row" id="header-money">
+        Money in Wallet: ${{ money | number:'.2-2' }}
+      </div>
+      <div *ngIf="alertManager.areAlertsAvailable()" id="alerts" class="row">
+          <app-alert *ngFor="let alert of alertManager.getAlerts()" [alert]="alert" >
+            (closed)="removeAlert($event)"
+          </app-alert>
+      </div>
+      <ng-container *ngIf="apiStatus.isSuccess()">
+          <div class="row card" *ngFor="let item of portfolio">
+              <div class="card-header" (click)="navigateToDetails(item.ticker)">
+                  <div>{{ item.ticker }}</div>
+                  <div>{{ item.name }}</div>
+              </div>
+              <div class="container">
+                  <div class="row">
+                      <div class="col-md">
+                          <div class="row justify-content-between">
+                              <div class="col-auto">
+                                  Quantity:
+                              </div>
+                              <div class="col-auto">
+                                  {{ item.quantity | number }}
+                              </div>
+                          </div>
+                          <div class="row justify-content-between">
+                            <div class="col-auto">
+                                Avg. Cost / Share:
+                            </div>
+                            <div class="col-auto">
+                                {{ item.price | number:'.2-2' }}
+                            </div>
+                          </div>
+                          <div class="row justify-content-between">
+                            <div class="col-auto">
+                                  Total Cost:
+                              </div>
+                              <div class="col-auto">
+                                  {{ item.getTotalCost() | number:'.2-2' }}
+                              </div>
+                          </div>
+                      </div>
+                      <div class="col-md">
+                          <div class="row justify-content-between">
+                              <div class="col-auto">
+                                  Change:
+                              </div>
+                              <div class="col-auto" [class.text-success]="item.getChange(lastPrices[item.ticker].currentPrice) > 0"
+                                  [class.text-danger]="item.getChange(lastPrices[item.ticker].currentPrice) < 0">
+                                  <i *ngIf="item.getChange(lastPrices[item.ticker].currentPrice) > 0" class="bi bi-caret-up-fill"></i>
+                                  <i *ngIf="item.getChange(lastPrices[item.ticker].currentPrice) < 0" class="bi bi-caret-down-fill"></i>
+                                  {{ item.getChange(lastPrices[item.ticker].currentPrice) | number:'.2-2' }}
+                              </div>
+                          </div>
+                          <div class="row justify-content-between flex-nowrap">
+                              <div class="col-auto">
+                                  Current Price:
+                              </div>
+                              <div class="col-auto" [class.text-success]="item.getChange(lastPrices[item.ticker].currentPrice) > 0"
+                                  [class.text-danger]="item.getChange(lastPrices[item.ticker].currentPrice) < 0">
+                                  {{ lastPrices[item.ticker].currentPrice | number:'.2-2' }}
+                              </div>
+                          </div>
+                          <div class="row justify-content-between">
+                            <div class="col-auto">
+                                  Market Value:
+                              </div>
+                              <div class="col-auto" [class.text-success]="item.getChange(lastPrices[item.ticker].currentPrice) > 0"
+                                  [class.text-danger]="item.getChange(lastPrices[item.ticker].currentPrice) < 0">
+                                  {{ item.getMarketValue(lastPrices[item.ticker].currentPrice) | number:'.2-2' }}
+                              </div>
+                          </div>
+                      </div>
+                  </div>
+              </div>
+              <div class="card-footer">
+                  <button type="button" class="btn btn-primary btn-lg" (click)="openBuyModal(item)">Buy</button>
+                  <button type="button" class="btn btn-danger btn-lg" (click)="openSellModal(item)">Sell</button>
+              </div>
+          </div>
+      </ng-container>
+  </div>
+</div>

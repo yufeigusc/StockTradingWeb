@@ -1,0 +1,47 @@
+<div id="content">
+  <div id="loader" *ngIf="apiStatus.isLoading()">
+      <mat-spinner diameter="60"></mat-spinner>
+  </div>
+  <div class="container" *ngIf="apiStatus.isCompleted()" id="main-container">
+      <div class="row" id="header">
+          My Watchlist
+      </div>
+      <div *ngIf="alertManager.areAlertsAvailable()" id="alerts" class="row">
+          <app-alert *ngFor="let alert of alertManager.getAlerts()" [alert]="alert" (closed)="removeAlert($event)">
+          </app-alert>
+      </div>
+      <ng-container *ngIf="apiStatus.isSuccess()">
+          <div class="row card" *ngFor="let item of watchlist" (click)="navigateToDetails(item.ticker)">
+              <div class="close-button">
+                  <button type="button" class="close"
+                      (click)="removeFromWatchlist(item.ticker);$event.stopPropagation()">
+                      <span>&times;</span>
+                  </button>
+              </div>
+              <div class="card-body">
+                  <div class="card-title">
+                      <div>
+                          {{ item.ticker }}
+                      </div>
+                      <div [class.text-success]="updateWLI(item) > 0"
+                          [class.text-danger]="updateWLI(item) < 0">
+                          {{ lastPrices[item.ticker].currentPrice | number:'.2-2' }}
+                      </div>
+                  </div>
+                  <div class="card-subtitle">
+                      <div>
+                          {{ item.name }}
+                      </div>
+                      <div [class.text-success]="updateWLI(item) > 0"
+                          [class.text-danger]="updateWLI(item) < 0">
+                          <i *ngIf="updateWLI(item) > 0" class="bi bi-caret-up-fill"></i>
+                          <i *ngIf="updateWLI(item) < 0" class="bi bi-caret-down-fill"></i>
+                          {{ item.change | number:'.2-2' }}
+                          ({{ item.changePercent | number:'.2-2' }}%)
+                      </div>
+                  </div>
+              </div>
+          </div>
+      </ng-container>
+  </div>
+</div>

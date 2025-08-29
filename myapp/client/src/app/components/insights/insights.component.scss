@@ -1,0 +1,57 @@
+@import "~bootstrap/scss/functions";
+@import "~bootstrap/scss/variables";
+@import "~bootstrap/scss/mixins";
+
+#loader {
+  margin-top: 50px;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#container {
+  padding-top: 20px;
+}
+
+#alerts {
+  display: flex;
+  flex-direction: column;
+}
+
+#social-sentiments {
+  font-size: 150%;
+  padding-top: 30px;
+  font-weight: bold;
+}
+
+#mention-table{
+  width: 100%;
+  font-weight: bold;
+}
+
+@include media-breakpoint-up(sm) {
+  #mention-col {
+    width: 50%;;
+  }
+}
+
+.wide-tab{
+  width: 50%;
+}
+
+#table-row{
+  margin-top: 30px;
+}
+
+#trend-chart{
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#earning-chart{
+  display: block;
+  width: 100%;
+  height: 100%;
+}

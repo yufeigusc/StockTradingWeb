@@ -1,0 +1,33 @@
+<div class="modal-content">
+  <div class="modal-header">
+      <div class="modal-title">
+          <div>{{ item.source }}</div>
+          <div>{{ item.publishedDate }}</div>
+      </div>
+      <button type="button" class="close" data-dismiss="modal" (click)="close()" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+      </button>
+  </div>
+  <div class="modal-body">
+      <div>{{ item.title }}</div>
+      <div [innerHTML]="item.description"></div>
+      <div>For more details click <a [href]="item.url" target="_blank">here</a></div>
+      <div class="card">
+          <div class="card-body">
+              <div>Share</div>
+              <div>
+                  <div>
+                      <a class="twitter-share-button" [href]="getTwitterUrl()" target="_blank" data-size="large">
+                        <i class="fa-brands fa-twitter"></i>
+                        </a>
+                  </div>
+                  <div class="fb-share-button" [attr.data-href]="item.url" data-layout="button" data-size="large">
+                      <a target="_blank" [href]="getFacebookUrl()" class="fb-xfbml-parse-ignore">
+                        <i class="fa-brands fa-facebook-square"></i>
+                      </a>
+                  </div>
+              </div>
+          </div>
+      </div>
+  </div>
+</div>

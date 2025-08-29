@@ -1,0 +1,141 @@
+<div id="content">
+    <app-search [currentTicker]="ticker" id="searchBar"></app-search>
+  <div id="loader" *ngIf="apiStatus.isLoading()">
+      <mat-spinner diameter="60"></mat-spinner>
+  </div>
+  <div class="container" *ngIf="apiStatus.isCompleted()" id="main-container">
+      <div *ngIf="alertManager.areAlertsAvailable()" id="alerts" class="row">
+          <app-alert *ngFor="let alert of alertManager.getAlerts()" [alert]="alert" (closed)="removeAlert($event)">
+          </app-alert>
+      </div>
+      <div class="row" id="details" *ngIf="apiStatus.isSuccess()">
+        <div class="d-flex flex-row flex-nowrap justify-content-between">
+            <div class="col-sm-3 align-self-start">
+                <div class="row p-2 flex-nowrap text-left large-font">
+                    {{ details.ticker }}
+                    <i *ngIf="isWatchlisted()" class="bi bi-star-fill" (click)="removeFromWatchlist()" style="color: yellow;"></i>
+                    <i *ngIf="!isWatchlisted()" class="bi bi-star" (click)="addToWatchlist()"></i>
+                </div>
+                <div class="text-left medium-font" style="color: #687380;">
+                    {{ details.name }}
+                </div>
+                <div class="text-left small-font">
+                    {{ details.exchangeCode }}
+                </div>
+                <div class="d-flex flex-row justify-content-md-start flex-nowrap text-left" id="pur-buttons">
+                    <button type="button" class="btn btn-success btn-lg pl-2 pr-2 m-1" (click)="openBuyModal()">Buy</button>
+                    <button *ngIf="isOwned" type="button" class="btn btn-danger btn-lg pl-2 pr-2 m-1" (click)="openSellModal()">Sell</button>
+                </div>
+            </div>
+            <div class="col-sm-3 align-self-start">
+                <div class="row justify-content-center">
+                    <img [src]="details.logo"  class="rounded img-fluid" alt="..." id="company-logo">
+                </div>
+            </div>
+            <div class="col-sm-3 align-self-start">
+                <div class="row justify-content-end large-font" [class.text-success]="details.change > 0"
+                    [class.text-danger]="details.change < 0">
+                    {{ details.lastPrice | number:'.2-2' }}
+                </div>
+                <div class="row justify-content-end">
+                    <div class="d-flex justify-content-end text-end medium-font p-0" [class.text-success]="details.change > 0"
+                        [class.text-danger]="details.change < 0">
+                        <i *ngIf="details.change < 0" class="bi bi-caret-down-fill"></i>
+                        <i *ngIf="details.change > 0" class="bi bi-caret-up-fill"></i>
+                        {{ details.change | number:'.2-2' }}
+                        ({{ details.changePercent | number:'.2-2' }}%)
+                    </div>
+                </div>
+                <div class="row justify-content-end small-font">
+                    {{ details.lastTimestamp }}
+                </div>
+            </div>
+        </div>
+          <!-- market warning -->
+          <div *ngIf="details.isMarketOpen" class="row market-status">
+              <span class="text-center" id="market-open">Market is Open</span>
+          </div>
+          <div *ngIf="!details.isMarketOpen" class="row market-status">
+              <span class="text-center" id="market-closed">Market Closed on {{ details.lastTimestamp}}</span>
+          </div>
+          <!-- tabs -->
+              <mat-tab-group mat-stretch-tabs mat-align-tabs="center" id="material-tab">
+                  <mat-tab label="Summary">
+                      <div class="container" id="summary">
+                          <div class="row">
+                              <div class="col-lg-6" id="summary-details">
+                                  <div class="row  justify-content-around" id="summary-prices">
+                                      <div class="col col-sm-auto">
+                                          <div class="row justify-content-start">
+                                              <!-- <table class="table table-borderless table-md">
+                                                  <tbody>
+                                                      <tr>
+                                                          <td class="bold-font">High Price:</td>
+                                                          <td>{{ summary.highPrice | number:'.2-2' }}</td>
+                                                      </tr>
+                                                      <tr>
+                                                          <td class="bold-font">Low Price:</td>
+                                                          <td>{{ summary.lowPrice | number:'.2-2' }}</td>
+                                                      </tr>
+                                                      <tr>
+                                                          <td class="bold-font">Open Price:</td>
+                                                          <td>{{ summary.openPrice | number:'.2-2' }}</td>
+                                                      </tr>
+                                                      <tr>
+                                                          <td class="bold-font">Prev. Close:</td>
+                                                          <td>{{ summary.prevClose | number:'.2-2' }}</td>
+                                                      </tr>
+                                                  </tbody>
+                                              </table> -->
+                                              <p style="text-align: center;"><span class="bold-font">Low Price:&nbsp;</span>{{ summary.lowPrice | number:'.2-2' }}</p>
+                                              <p style="text-align: center;"><span class="bold-font">Open Price:&nbsp;</span>{{ summary.openPrice | number:'.2-2' }}</p>
+                                              <p style="text-align: center;"><span class="bold-font">Prev. Close:&nbsp;</span>{{ summary.prevClose | number:'.2-2' }}</p>
+                                              <p style="text-align: center;"><span class="bold-font">High Price:&nbsp;</span>{{ summary.highPrice | number:'.2-2' }}</p>
+                                          </div>
+
+                                      </div>
+                                  </div>
+                                  <div class="row" id="summary-description">
+                                      <div class="col">
+                                          <div class="row justify-content-center">About Company</div>
+                                          <p ><span class="col-sm-auto bold-font pr-0 mr-0">IPO Start Date:</span>{{ summary.ipoStart }}</p>
+                                          <p ><span class="col-sm-auto bold-font pr-0 mr-0">Industry:</span>{{ summary.industry }}</p>
+                                          <p ><span class="col-sm-auto bold-font pr-0 mr-0">Webpage:</span><a href="{{ summary.webpage }}">{{ summary.webpage }}</a></p>
+                                          <span class="col-sm-auto bold-font pr-0 mr-0">Company Peers:</span>
+                                            <div class="col-sm-auto pl-2 ml-2">
+                                                    <div *ngFor="let peer of companyPeers" class="d-inline">
+                                                        <a href="/search/{{peer}}">{{ peer }}, </a>
+                                                    </div>
+                                            </div>
+                                      </div>
+                                  </div>
+                              </div>
+                              <div class="col-lg-6" id="summary-chart">
+                                  <app-summary-chart [items]="summary.chartData" [ticker]="ticker"
+                                      [change]="details.change">
+                                  </app-summary-chart>
+                              </div>
+                          </div>
+                      </div>
+                  </mat-tab>
+                  <mat-tab label="Top News">
+                      <app-news [ticker]="ticker"></app-news>
+                  </mat-tab>
+                  <mat-tab label="Charts">
+                      <ng-template matTabContent>
+                          <app-historical-chart [apiStatus]="historicalChartApiStatus"
+                              [alertManager]="historicalChartAlertManager" [chartOptions]="historicalChartOptions">
+                          </app-historical-chart>
+                      </ng-template>
+                  </mat-tab>
+                  <mat-tab label="Insights">
+                      <ng-template matTabContent>
+                          <app-insights [companyName]="details.name" [ticker]="ticker" >
+
+                          </app-insights>
+                      </ng-template>
+                  </mat-tab>
+              </mat-tab-group>
+      </div>
+  </div>
+</div>

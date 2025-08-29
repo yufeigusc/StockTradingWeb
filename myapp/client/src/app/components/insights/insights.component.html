@@ -1,0 +1,62 @@
+<div id="content">
+  <div id="loader" *ngIf="apiStatus.isLoading()">
+    <mat-spinner diameter="60"></mat-spinner>
+  </div>
+  <div class="container" *ngIf="apiStatus.isCompleted()">
+    <div *ngIf="alertManager.areAlertsAvailable()" id="alerts" class="row">
+      <app-alert *ngFor="let alert of alertManager.getAlerts()" [alert]="alert" (closed)="removeAlert($event)">
+      </app-alert>
+    </div>
+    <ng-container *ngIf="apiStatus.isSuccess()">
+      <div class="row">
+        <div class="row justify-content-center" id="social-sentiments">
+          Social Sentiments
+        </div>
+        <!-- mention table -->
+        <div class="row justify-content-center" id="table-row">
+          <div class="col col-sm-auto" id="mention-col">
+            <table class="table table-md-auto text-center" id="mention-table">
+              <tbody>
+                <tr>
+                  <td class="wide-tab table-secondary" >{{companyName}}</td>
+                  <td class=" table-secondary">Reddit</td>
+                  <td class=" table-secondary">Twitter</td>
+                </tr>
+                <tr>
+                  <td class="wide-tab table-secondary">Total Mention</td>
+                  <td>{{socialsum.reddit.mention}}</td>
+                  <td >{{socialsum.twitter.mention}}</td>
+                </tr>
+                <tr>
+                  <td class="wide-tab table-secondary">Positive Mention</td>
+                  <td>{{socialsum.reddit.positive}}</td>
+                  <td>{{socialsum.twitter.positive}}</td>
+                </tr>
+                <tr>
+                  <td class="wide-tab table-secondary">Negative Mention</td>
+                  <td>{{socialsum.reddit.negative}}</td>
+                  <td>{{socialsum.twitter.negative}}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <!-- two charts -->
+        <div class="row">
+          <!-- left column -->
+          <div class="col-sm-6">
+            <highcharts-chart [Highcharts]="Highcharts" [constructorType]="'chart'" [options]="trendChartOptions" id="trend-chart">
+              
+            </highcharts-chart>
+          </div>
+          <!-- right column -->
+          <div class="col-sm-6">
+            <highcharts-chart [Highcharts]="Highcharts" [constructorType]="'chart'" [options]="earningChartOptions" id="earning-chart">
+              
+            </highcharts-chart>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</div>

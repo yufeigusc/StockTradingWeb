@@ -1,0 +1,86 @@
+// @import "../../../../../node_modules/bootstrap/scss/functions";
+// @import "../../../../../node_modules/bootstrap/scss/variables";
+// @import "../../../../../node_modules/scss/mixins";
+
+@import "~bootstrap/scss/functions";
+@import "~bootstrap/scss/variables";
+@import "~bootstrap/scss/mixins";
+
+$blue: #2224ab;
+
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  position: relative;
+
+}
+
+#nav {
+  flex: 0 0 auto;
+  background-color: $blue;
+}
+
+.navbar{
+  background-color: $blue;
+}
+
+#content {
+  flex: 1 1 auto;
+}
+
+.nav-link {
+  font-size: 14px;
+  border: 2px solid $blue;
+  border-radius: 15px;
+  color: white;
+}
+
+@include media-breakpoint-up(sm) {
+  $nav-height: 57px;
+
+  .nav-link {
+    margin-right: 5px;
+    padding-left: 15px !important;
+    padding-right: 15px !important;
+  }
+
+  #footer {
+    flex: 0 0 $nav-height;
+    min-height: $nav-height;
+  }
+}
+
+@include media-breakpoint-down(sm) {
+  $nav-height: 56px;
+
+  .nav-link {
+    padding-right: 10px;
+    width: 100%;
+  }
+
+  li:nth-of-type(1) {
+    margin-top: 5px;
+  }
+
+  #footer {
+    flex: 0 0 $nav-height;
+    min-height: $nav-height;
+  }
+}
+
+#footer {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #ddd;
+}
+
+.active-link {
+  border-color: white;
+}
+
+#content{
+  margin-top: 30px;
+}

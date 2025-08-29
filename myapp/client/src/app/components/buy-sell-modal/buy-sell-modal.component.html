@@ -1,0 +1,30 @@
+<div class="modal-content">
+  <div class="modal-header">
+      <h5 class="modal-title">{{ ticker }}</h5>
+      <button type="button" class="close" data-dismiss="modal" (click)="close()">
+          <span>&times;</span>
+      </button>
+  </div>
+  <div class="modal-body">
+      <p>Current Price: {{ currentPrice | number:'.2-2' }}</p>
+      <p>Money in Wallet: ${{ money | number:'.2-2' }}</p>
+      <div class="form-group">
+          <label for="quantity">Quantity:</label> 
+          <input type="number" class="form-control" id="quantity" min="1"
+              max="{{ getMaxQuantity() }}" [(ngModel)]="quantity" #quantityInput="ngModel"
+              onkeypress="return event.charCode >= 48 && event.charCode <= 57">
+            
+      </div>
+      <div *ngIf="quantityInput.value > getMaxQuantity()&& buttonText === 'Buy'" style="color: red; font-size: 16px;" class="row-12 m-2">
+        Not enough money in wallet!
+        </div>
+        <div *ngIf="quantityInput.value > getMaxQuantity()&& buttonText === 'Sell'" style="color: red; font-size: 16px;" class="row-12 m-2">
+            You cannot sell the stocks that you don't have!
+        </div>
+  </div>
+  <div class="modal-footer">
+      <span>Total: {{ getTotal() | number:'.2-2' }}</span>
+      <button type="button" class="btn btn-success" [disabled]="isButtonDisabled()" (click)="submit()">
+          {{ buttonText }}</button>
+  </div>
+</div>

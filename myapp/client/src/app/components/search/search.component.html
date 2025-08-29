@@ -1,0 +1,33 @@
+<div id="content">
+    <div id="header">
+        <div>
+            Stock Search
+        </div>
+    </div>
+    <div id="input">
+        <input #input type="text" class="form-control" placeholder="Enter stock name" matInput [matAutocomplete]="auto"
+            (input)="changeInput(input.value)" [value]="currentTicker" (keyup.enter)="selectOption(currentInput)">
+        <button mat-icon-button disableRipple (click)="selectOption(currentInput)">
+            <mat-icon>search</mat-icon>
+        </button>
+        <button mat-icon-button (click)="input.value='';currentTicker = '';updateTicker(currentTicker);">
+            <i class="bi bi-x" id="clear-button" style="color: #2224ab; font-size: 30px; margin: 0px; padding: 0px;"></i>
+        </button>
+        <mat-autocomplete #auto="matAutocomplete" (optionSelected)='selectOption($event.option.value)'>
+            <mat-option *ngIf="apiStatus.isLoading()" class="is-loading readonly">
+                <mat-spinner diameter="40"></mat-spinner>
+            </mat-option>
+            <mat-option *ngIf="apiStatus.isError()">
+                <mat-option class="readonly-block">
+                    {{ apiStatus.getError() }}
+                </mat-option>
+            </mat-option>
+            <ng-container *ngIf="apiStatus.isSuccess()">
+                <mat-option *ngFor="let option of options" [value]="option.ticker">
+                    <span style="font-weight: bold;">{{ option.ticker }}</span>
+                    <small> | {{option.name}}</small>
+                </mat-option>
+            </ng-container>
+        </mat-autocomplete>
+    </div>
+</div>
